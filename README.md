@@ -80,6 +80,12 @@ docker exec unix_ipc_demo_nginx ls -l /sockets
 If you'd like, I can:
 - Add a small client example program that connects to the Unix socket.
 - Add a unit test that starts the server on a temporary socket and verifies endpoints.
+
+WordPress post & diagram
+------------------------
+There is a ready-to-paste WordPress HTML post in `docs/post-wordpress.html` that explains the example, how to run it, debugging steps, and best practices. A sequence diagram is available at `docker/sequence-diagram.svg`.
+
+You can paste the contents of `docs/post-wordpress.html` into your WordPress editor (HTML mode) to create a post targeted at developers.
 # unix-ipc-demo
 
 A minimal HTTP server that listens on a Unix domain socket and exposes simple endpoints for demos and testing.
