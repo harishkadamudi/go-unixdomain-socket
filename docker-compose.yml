@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+      args:
+        SOCKET_GID: ${SOCKET_GID:-1000}
+    container_name: unix_ipc_demo_server
+    volumes:
+      - sockets-volume:/sockets
+    healthcheck:
+      test: ["CMD-SHELL", "test -S /sockets/unix_ipc_demo.sock"]
+      interval: 2s
+      timeout: 2s
+      retries: 5
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.nginx
+      args:
+        SOCKET_GID: ${SOCKET_GID:-1000}
+        NGINX_UID: ${NGINX_UID:-101}
+    container_name: unix_ipc_demo_nginx
+    depends_on:
+      server:
+        condition: service_healthy
+    volumes:
+      # Our custom nginx config
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+      # Shared unix socket volume
+      - sockets-volume:/sockets
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/healthz || exit 1"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+
+volumes:
+  sockets-volume:

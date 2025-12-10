@@ -1,0 +1,14 @@
+FROM nginx:1.27-alpine
+
+# Build-time args for uid/gid we want nginx to run as / be member of
+ARG SOCKET_GID=1000
+ARG NGINX_UID=101
+
+# Create a shared group with the requested GID and recreate the nginx user
+# so it has a predictable UID and primary group membership. This avoids
+# relying on world-writable sockets.
+RUN addgroup -g ${SOCKET_GID} appgroup 2>/dev/null || true \
+    && deluser nginx 2>/dev/null || true \
+    && adduser -D -u ${NGINX_UID} -G appgroup -s /sbin/nologin nginx
+
+CMD ["nginx", "-g", "daemon off;"]
